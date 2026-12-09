@@ -58,7 +58,10 @@ const Sidebar = ({
     {toggleFilter && (
       <div className="mb-6 space-y-2.5">
         {CATEGORIES.map((cat) => (
-          <label key={cat} className="flex gap-3 cursor-pointer items-center group">
+          <label
+            key={cat}
+            className="flex gap-3 cursor-pointer items-center group"
+          >
             <input
               type="checkbox"
               checked={selectedCategories.includes(cat)}
@@ -145,7 +148,9 @@ const ProductCard = ({ product, isDark, card, text, subtext, onAddToCart }) => {
           className={`flex justify-between items-center mt-4 pt-3 border-t ${isDark ? "border-white/10" : "border-gray-100"}`}
         >
           <div className="flex items-baseline gap-2">
-            <p className={`text-xs line-through ${subtext}`}>${originalPrice}</p>
+            <p className={`text-xs line-through ${subtext}`}>
+              ${originalPrice}
+            </p>
             <p className={`text-lg font-bold ${text}`}>${product.price}</p>
           </div>
           <button
@@ -191,20 +196,31 @@ const Products = ({ theme }) => {
 
   const filteredProducts = useMemo(() => {
     return newProducts?.filter((product) => {
+      const searchable = `${product.category ?? ""} ${product.title ?? ""} ${
+        product.description ?? ""
+      }`.toLowerCase();
+
       const categoryMatch =
         selectedCategories.length === 0 ||
-        selectedCategories.some((cat) =>
-          product.category?.toLowerCase().includes(cat.toLowerCase()),
-        );
+        selectedCategories.some((cat) => {
+          const c = cat.toLowerCase();
+          // match "hard drive" and "hard drives", "power bank" and "power banks"
+          const singular = c.endsWith("s") ? c.slice(0, -1) : c;
+          return searchable.includes(c) || searchable.includes(singular);
+        });
+
       const priceMatch =
         selectedPrices.length === 0 ||
         selectedPrices.some((max) => product.price <= max);
+
       return categoryMatch && priceMatch;
     });
   }, [newProducts, selectedCategories, selectedPrices]);
 
   const bg = isDark ? "bg-[#0a0a0a]" : "bg-gray-50";
-  const card = isDark ? "bg-[#111] border-white/10" : "bg-white border-gray-100";
+  const card = isDark
+    ? "bg-[#111] border-white/10"
+    : "bg-white border-gray-100";
   const text = isDark ? "text-white" : "text-gray-900";
   const subtext = isDark ? "text-gray-400" : "text-gray-500";
 
@@ -232,7 +248,9 @@ const Products = ({ theme }) => {
           <button
             onClick={() => setSidebarOpen((p) => !p)}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold transition-all ${
-              isDark ? "border-white/10 text-gray-300" : "border-gray-200 text-gray-700"
+              isDark
+                ? "border-white/10 text-gray-300"
+                : "border-gray-200 text-gray-700"
             }`}
           >
             <RiFilter3Line />
